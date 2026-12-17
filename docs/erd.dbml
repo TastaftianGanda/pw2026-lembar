@@ -1,0 +1,71 @@
+Enum status_peminjaman {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+  DIKEMBALIKAN
+}
+
+Table User {
+  id varchar [pk]
+  name varchar [not null]
+  email varchar [unique, not null]
+  role varchar [not null, default: 'user', note: 'admin atau user']
+  createdAt timestamp
+  Note: 'Tabel bawaan Better Auth. Session, Account, dan Verification tidak digambar.'
+}
+
+Table Kategori {
+  id int [pk, increment]
+  nama varchar [unique, not null]
+  slug varchar [unique, not null]
+}
+
+Table Penulis {
+  id int [pk, increment]
+  nama varchar [not null]
+  biografi text
+}
+
+Table Buku {
+  id int [pk, increment]
+  judul varchar [not null]
+  slug varchar [unique, not null]
+  isbn varchar
+  sinopsis text
+  coverUrl varchar
+  tahunTerbit int
+  rak varchar
+  stok int [not null, default: 1]
+  kategoriId int [not null]
+  createdAt timestamp [default: `now()`]
+}
+
+Table Peminjaman {
+  id int [pk, increment]
+  userId varchar [not null]
+  bukuId int [not null]
+  status status_peminjaman [not null, default: 'MENUNGGU']
+  tanggalPinjam date [not null]
+  tanggalKembali date
+  createdAt timestamp [default: `now()`]
+}
+
+Table Ulasan {
+  id int [pk, increment]
+  userId varchar [not null]
+  bukuId int [not null]
+  rating int [not null]
+  komentar text
+  createdAt timestamp [default: `now()`]
+
+  indexes {
+    (userId, bukuId) [unique]
+  }
+}
+
+Ref: Buku.kategoriId > Kategori.id
+Ref: Buku.id <> Penulis.id
+Ref: Peminjaman.userId > User.id
+Ref: Peminjaman.bukuId > Buku.id
+Ref: Ulasan.userId > User.id
+Ref: Ulasan.bukuId > Buku.id
