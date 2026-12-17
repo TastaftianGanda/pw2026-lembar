@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StatusPinjam {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+  DIKEMBALIKAN
+}
+
+// ===== Tabel untuk Better Auth =====
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          String   @default("user")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions   Session[]
+  accounts   Account[]
+  peminjaman Peminjaman[]
+  ulasan     Ulasan[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verification")
+}
+
+// ===== Tabel milik aplikasi Lembar =====
+
+model Kategori {
+  id   Int    @id @default(autoincrement())
+  nama String
+  slug String @unique
+
+  buku Buku[]
+}
+
+model Penulis {
+  id   Int    @id @default(autoincrement())
+  nama String
+
+  buku Buku[]
+}
+
+model Buku {
+  id         Int      @id @default(autoincrement())
+  judul      String
+  slug       String   @unique
+  isbn       String?
+  sinopsis   String
+  stok       Int      @default(1)
+  kategoriId Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  kategori   Kategori     @relation(fields: [kategoriId], references: [id])
+  penulis    Penulis[]
+  peminjaman Peminjaman[]
+  ulasan     Ulasan[]
+}
+
+model Peminjaman {
+  id             Int          @id @default(autoincrement())
+  userId         String
+  bukuId         Int
+  status         StatusPinjam @default(MENUNGGU)
+  tanggalPinjam  DateTime     @db.Date
+  tanggalKembali DateTime     @db.Date
+  createdAt      DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  buku Buku @relation(fields: [bukuId], references: [id])
+}
+
+model Ulasan {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  bukuId    Int
+  rating    Int
+  komentar  String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  buku Buku @relation(fields: [bukuId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bukuId])
+}
