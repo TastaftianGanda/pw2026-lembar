@@ -1,0 +1,33 @@
+import { Fraunces, Inter, DM_Mono, Lora } from "next/font/google";
+import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-dm-mono",
+});
+const lora = Lora({ subsets: ["latin"], variable: "--font-lora" });
+
+export const metadata = {
+  title: { default: "Lembar, Perpustakaan Kampus", template: "%s | Lembar" },
+  description: "Katalog dan peminjaman buku perpustakaan kampus.",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      lang="id"
+      className={`${fraunces.variable} ${inter.variable} ${dmMono.variable} ${lora.variable}`}
+    >
+      <body className="bg-krem font-isi text-ungu-tua antialiased">
+        {children}
+      </body>
+    </html>
+  );
+}
