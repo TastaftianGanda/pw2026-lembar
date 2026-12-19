@@ -14,7 +14,12 @@ export default function TombolKeluar() {
   }
 
   return (
-    <Button variant="outline" onClick={keluar} className="rounded-full">
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={keluar}
+      className="ml-1 rounded-full border-garis"
+    >
       Keluar
     </Button>
   );

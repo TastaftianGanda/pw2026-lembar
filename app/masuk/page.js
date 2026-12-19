@@ -1,16 +1,36 @@
 import { redirect } from "next/navigation";
 import { ambilSesi } from "@/lib/session";
+import PanelAuth from "@/components/panel-auth";
 import FormMasuk from "@/components/form-masuk";
 
 export const metadata = { title: "Masuk" };
 
-export default async function MasukPage() {
+export default async function MasukPage({ searchParams }) {
   const sesi = await ambilSesi();
   if (sesi) redirect("/");
 
+  const { sebagai } = await searchParams;
+  const petugas = sebagai === "petugas";
+
+  if (petugas) {
+    return (
+      <PanelAuth
+        label="Ruang petugas"
+        judul="Kelola koleksi dan peminjaman."
+        teks="Akses ini khusus petugas perpustakaan."
+      >
+        <FormMasuk untukPetugas />
+      </PanelAuth>
+    );
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <PanelAuth
+      label="Perpustakaan kampus"
+      judul="Bacaan berikutnya menunggumu."
+      teks="Ajukan pinjaman, pantau statusnya, dan bagikan ulasan buku yang sudah kamu baca."
+    >
       <FormMasuk />
-    </main>
+    </PanelAuth>
   );
 }
