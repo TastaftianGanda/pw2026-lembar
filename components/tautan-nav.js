@@ -23,7 +23,7 @@ export default function TautanNav({ sudahMasuk }) {
             key={t.href}
             href={t.href}
             aria-current={aktif ? "page" : undefined}
-            className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap rounded-full px-[7px] py-2 text-sm font-medium transition-colors sm:px-3 ${
               t.hanyaDesktop ? "hidden sm:inline-flex" : ""
             } ${
               aktif
@@ -39,7 +39,7 @@ export default function TautanNav({ sudahMasuk }) {
       {!sudahMasuk && !sembunyikanMasuk && (
         <Link
           href="/masuk"
-          className="ml-1 rounded-full bg-ungu px-4 py-2 text-sm font-medium text-kertas hover:bg-ungu-tua"
+          className="ml-1 whitespace-nowrap rounded-full bg-ungu px-3 py-2 text-sm font-medium text-kertas hover:bg-ungu-tua sm:px-4"
         >
           Masuk →
         </Link>

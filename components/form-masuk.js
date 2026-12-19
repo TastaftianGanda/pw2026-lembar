@@ -37,7 +37,7 @@ export default function FormMasuk({ untukPetugas = false }) {
   return (
     <form onSubmit={kirim} className="space-y-5">
       <div>
-        <h1 className="font-judul text-4xl font-bold">
+        <h1 className="font-judul text-3xl font-bold lg:text-4xl">
           {untukPetugas ? "Masuk sebagai admin" : "Masuk ke Lembar"}
         </h1>
         <p className="mt-2 text-redup">
