@@ -2,6 +2,7 @@ import { Fraunces, Inter, DM_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
+import SembunyiDiDashboard from "@/components/sembunyi-di-dashboard";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -28,7 +29,9 @@ export default function RootLayout({ children }) {
       className={`${fraunces.variable} ${inter.variable} ${dmMono.variable} ${lora.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-krem font-isi text-ungu-tua antialiased">
-        <Navbar />
+        <SembunyiDiDashboard>
+          <Navbar />
+        </SembunyiDiDashboard>
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
