@@ -8,6 +8,7 @@ import { pesanAuth } from "@/lib/pesan-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import InputSandi from "@/components/input-sandi";
 
 export default function FormDaftar() {
   const router = useRouter();
@@ -73,15 +74,7 @@ export default function FormDaftar() {
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Kata sandi</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          required
-          minLength={8}
-          autoComplete="new-password"
-          className="h-[46px] rounded-xl border-garis bg-lavender/40"
-        />
+        <InputSandi id="password" autoComplete="new-password" minLength={8} />
         <p className="text-xs text-redup">Minimal 8 karakter.</p>
       </div>
 

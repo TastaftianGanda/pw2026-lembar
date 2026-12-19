@@ -8,6 +8,7 @@ import { pesanAuth } from "@/lib/pesan-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import InputSandi from "@/components/input-sandi";
 
 export default function FormMasuk({ untukPetugas = false }) {
   const router = useRouter();
@@ -18,11 +19,11 @@ export default function FormMasuk({ untukPetugas = false }) {
     e.preventDefault();
     setPesan("");
     setLoading(true);
-    const data = new FormData(e.currentTarget);
+    const isian = new FormData(e.currentTarget);
 
-    const { error } = await authClient.signIn.email({
-      email: String(data.get("email")),
-      password: String(data.get("password")),
+    const { data, error } = await authClient.signIn.email({
+      email: String(isian.get("email")),
+      password: String(isian.get("password")),
     });
     setLoading(false);
 
@@ -30,7 +31,8 @@ export default function FormMasuk({ untukPetugas = false }) {
       setPesan(pesanAuth(error));
       return;
     }
-    router.push("/");
+    // Admin langsung ke dashboard, anggota biasa ke beranda
+    router.push(data?.user?.role === "admin" ? "/dashboard" : "/");
     router.refresh();
   }
 
@@ -61,14 +63,7 @@ export default function FormMasuk({ untukPetugas = false }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Kata sandi</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="h-[46px] rounded-xl border-garis bg-lavender/40"
-        />
+        <InputSandi id="password" autoComplete="current-password" />
       </div>
 
       {pesan && (

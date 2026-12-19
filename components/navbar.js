@@ -14,7 +14,10 @@ export default async function Navbar() {
             >
                 <Logo />
                 <div className="flex items-center sm:gap-1">
-                    <TautanNav sudahMasuk={Boolean(sesi)} />
+                    <TautanNav
+                        sudahMasuk={Boolean(sesi)}
+                        admin={sesi?.user.role === "admin"}
+                    />
                     {sesi && <TombolKeluar />}
                 </div>
             </nav>
