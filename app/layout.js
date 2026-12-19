@@ -1,5 +1,7 @@
 import { Fraunces, Inter, DM_Mono, Lora } from "next/font/google";
 import "./globals.css";
+import Navbar from "@/components/navbar";
+import Footer from "@/components/footer";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -25,8 +27,10 @@ export default function RootLayout({ children }) {
       lang="id"
       className={`${fraunces.variable} ${inter.variable} ${dmMono.variable} ${lora.variable}`}
     >
-      <body className="bg-krem font-isi text-ungu-tua antialiased">
-        {children}
+      <body className="flex min-h-screen flex-col bg-krem font-isi text-ungu-tua antialiased">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
       </body>
     </html>
   );
