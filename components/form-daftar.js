@@ -42,24 +42,34 @@ export default function FormDaftar() {
   }
 
   return (
-    <form
-      onSubmit={kirim}
-      className="w-full max-w-md space-y-5 rounded-2xl border border-garis bg-kertas p-8"
-    >
+    <form onSubmit={kirim} className="space-y-5">
       <div>
-        <p className="font-label text-xs uppercase tracking-widest text-redup">
-          Anggota baru
-        </p>
-        <h1 className="font-judul text-3xl">Daftar</h1>
+        <h1 className="font-judul text-4xl font-bold">Daftar akun</h1>
+        <p className="mt-2 text-redup">Buat akun anggota perpustakaan.</p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="nama">Nama</Label>
-        <Input id="nama" name="nama" required autoComplete="name" />
+        <Label htmlFor="nama">Nama lengkap</Label>
+        <Input
+          id="nama"
+          name="nama"
+          required
+          autoComplete="name"
+          placeholder="Alya Putri"
+          className="h-[46px] rounded-xl border-garis bg-lavender/40"
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="alya@kampus.ac.id"
+          className="h-[46px] rounded-xl border-garis bg-lavender/40"
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Kata sandi</Label>
@@ -70,6 +80,7 @@ export default function FormDaftar() {
           required
           minLength={8}
           autoComplete="new-password"
+          className="h-[46px] rounded-xl border-garis bg-lavender/40"
         />
         <p className="text-xs text-redup">Minimal 8 karakter.</p>
       </div>
@@ -80,16 +91,17 @@ export default function FormDaftar() {
         </p>
       )}
 
-      <Button type="submit" disabled={loading} className="w-full rounded-full">
-        {loading ? "Memproses..." : "Buat akun"}
-      </Button>
-
-      <p className="text-center text-sm text-redup">
-        Sudah punya akun?{" "}
-        <Link href="/masuk" className="font-medium text-ungu underline">
-          Masuk
+      <div className="flex flex-col items-start gap-3">
+        <Button type="submit" disabled={loading} className="rounded-full">
+          {loading ? "Memproses..." : "Buat akun →"}
+        </Button>
+        <Link
+          href="/masuk"
+          className="px-1 text-sm font-semibold text-redup hover:text-ungu-tua"
+        >
+          Sudah punya akun? Masuk
         </Link>
-      </p>
+      </div>
     </form>
   );
 }

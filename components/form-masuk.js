@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function FormMasuk() {
+export default function FormMasuk({ untukPetugas = false }) {
   const router = useRouter();
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
@@ -35,20 +35,29 @@ export default function FormMasuk() {
   }
 
   return (
-    <form
-      onSubmit={kirim}
-      className="w-full max-w-md space-y-5 rounded-2xl border border-garis bg-kertas p-8"
-    >
+    <form onSubmit={kirim} className="space-y-5">
       <div>
-        <p className="font-label text-xs uppercase tracking-widest text-redup">
-          Selamat datang kembali
+        <h1 className="font-judul text-4xl font-bold">
+          {untukPetugas ? "Masuk sebagai admin" : "Masuk ke Lembar"}
+        </h1>
+        <p className="mt-2 text-redup">
+          {untukPetugas
+            ? "Gunakan akun petugas yang sudah terdaftar."
+            : "Gunakan email akun perpustakaanmu."}
         </p>
-        <h1 className="font-judul text-3xl">Masuk</h1>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder={untukPetugas ? "petugas@kampus.ac.id" : "alya@kampus.ac.id"}
+          className="h-[46px] rounded-xl border-garis bg-lavender/40"
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="password">Kata sandi</Label>
@@ -58,6 +67,7 @@ export default function FormMasuk() {
           type="password"
           required
           autoComplete="current-password"
+          className="h-[46px] rounded-xl border-garis bg-lavender/40"
         />
       </div>
 
@@ -67,16 +77,28 @@ export default function FormMasuk() {
         </p>
       )}
 
-      <Button type="submit" disabled={loading} className="w-full rounded-full">
-        {loading ? "Memproses..." : "Masuk"}
-      </Button>
+      <div className="flex flex-col items-start gap-3">
+        <Button type="submit" disabled={loading} className="rounded-full">
+          {loading ? "Memproses..." : "Masuk →"}
+        </Button>
 
-      <p className="text-center text-sm text-redup">
-        Belum punya akun?{" "}
-        <Link href="/daftar" className="font-medium text-ungu underline">
-          Daftar
-        </Link>
-      </p>
+        {!untukPetugas && (
+          <>
+            <Link
+              href="/daftar"
+              className="px-1 text-sm font-semibold text-redup hover:text-ungu-tua"
+            >
+              Belum punya akun? Daftar
+            </Link>
+            <Link
+              href="/masuk?sebagai=petugas"
+              className="rounded-full bg-lavender-tua px-3.5 py-2 text-sm font-semibold text-ungu"
+            >
+              Demo petugas →
+            </Link>
+          </>
+        )}
+      </div>
     </form>
   );
 }
