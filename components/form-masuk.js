@@ -18,11 +18,11 @@ export default function FormMasuk({ untukPetugas = false }) {
     e.preventDefault();
     setPesan("");
     setLoading(true);
-    const data = new FormData(e.currentTarget);
+    const isian = new FormData(e.currentTarget);
 
-    const { error } = await authClient.signIn.email({
-      email: String(data.get("email")),
-      password: String(data.get("password")),
+    const { data, error } = await authClient.signIn.email({
+      email: String(isian.get("email")),
+      password: String(isian.get("password")),
     });
     setLoading(false);
 
@@ -30,7 +30,8 @@ export default function FormMasuk({ untukPetugas = false }) {
       setPesan(pesanAuth(error));
       return;
     }
-    router.push("/");
+    // Admin langsung ke dashboard, anggota biasa ke beranda
+    router.push(data?.user?.role === "admin" ? "/dashboard" : "/");
     router.refresh();
   }
 

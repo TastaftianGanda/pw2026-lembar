@@ -7,7 +7,7 @@ export const metadata = { title: "Masuk" };
 
 export default async function MasukPage({ searchParams }) {
   const sesi = await ambilSesi();
-  if (sesi) redirect("/");
+  if (sesi) redirect(sesi.user.role === "admin" ? "/dashboard" : "/");
 
   const { sebagai } = await searchParams;
   const petugas = sebagai === "petugas";
