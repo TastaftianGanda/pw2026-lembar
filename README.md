@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Lembar
 
-## Getting Started
+Aplikasi perpustakaan kampus: katalog buku untuk umum, pengajuan peminjaman dan ulasan untuk anggota, serta dashboard pengelolaan untuk petugas.
 
-First, run the development server:
+Tugas Besar Praktikum Web 2026/2027.
+
+- Tim    : [ISI NAMA TIM]
+- Live   : https://pw2026-lembar.vercel.app
+- Mentor : [ISI NAMA MENTOR]
+
+## Anggota & pembagian fitur
+
+| Nama | NPM | Peran | Fitur yang dipegang |
+| --- | --- | --- | --- |
+| Tastaftian Ganda Permana (Gandul) | 243040053 | Ketua | Autentikasi dan role, layout utama (navbar, footer, 404), deploy Vercel, proteksi dashboard, audit keamanan, README |
+| Raja | [ISI NPM] | Pemilik fitur | Katalog publik (daftar buku, live search, filter kategori, detail buku `[slug]`), beranda, halaman Tentang, integrasi API publik Open Library |
+| Sholeh | [ISI NPM] | Pemilik fitur | Dashboard: ringkasan, CRUD kategori dan buku (relasi kategori dan penulis), pencarian dan pagination tabel, REST API buku, schema Prisma dan migration |
+| Ega | [ISI NPM] | Pemilik fitur | Peminjaman (user mengajukan, admin menyetujui), ulasan buku beserta REST API `/api/ulasan`, CRUD penulis, ERD dan seed data |
+
+Bersama: desain Figma, metadata dan state loading/error/kosong, koleksi Postman, pengecekan responsif dan build, latihan presentasi.
+
+GitHub: [TastaftianGanda](https://github.com/TastaftianGanda), [@ISI-RAJA](https://github.com/ISI-RAJA), [@ISI-SHOLEH](https://github.com/ISI-SHOLEH), [@ISI-EGA](https://github.com/ISI-EGA)
+
+## Akun demo
+
+Khusus demo, bukan kata sandi pribadi.
+
+- Admin   : admin@lembar.test / demo12345
+- User    : anggota@lembar.test / demo12345
+- User 2  : anggota2@lembar.test / demo12345
+
+## ERD
+
+![ERD Lembar](docs/erd.png)
+
+Kode sumber diagram: [`docs/erd.dbml`](docs/erd.dbml)
+
+Relasi utama:
+- Buku ke Kategori: many-to-one
+- Buku dan Penulis: many-to-many
+- Peminjaman dan Ulasan menghubungkan User dengan Buku
+
+## Tech stack & API publik
+
+- Next.js (App Router) + Tailwind CSS + shadcn/ui
+- Prisma ORM + PostgreSQL (Supabase, memakai connection pooler)
+- Better Auth (email dan kata sandi, role admin dan user)
+- API publik: Open Library (metadata dan sampul buku)
+- Deploy: Vercel
+
+## REST API
+
+[ISI NANTI DI #28: daftar endpoint dan lokasi koleksi Postman di `docs/`]
+
+## Cara menjalankan di lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/NAMA-GANDUL/pw2026-lembar.git
+cd pw2026-lembar
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Salin `.env.example` menjadi `.env`, lalu isi nilainya (minta ke ketua tim).
+2. Buat Prisma Client dan jalankan aplikasi:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npx prisma generate
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Buka http://localhost:3000.
 
-## Learn More
+Data awal (hanya jika database masih kosong):
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx prisma db seed
+npm run seed:akun
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fitur eksplorasi (bonus) yang diklaim
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+[ISI NANTI DI #28: fitur bonus yang selesai, beserta lokasi kodenya]
 
-## Deploy on Vercel
+## AI Log
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Pemakaian AI sesuai aturan tugas (zona kuning: kode dibaca, dites, dan dipahami anggota yang bersangkutan).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Tanggal | Anggota | Tool | Untuk apa | File / fitur |
+| --- | --- | --- | --- | --- |
+| [ISI] | Gandul | Claude | Setup Next.js, tema, dan layout | `app/layout.js`, `app/globals.css`, `components/navbar.js` |
+| [ISI] | Gandul | Claude | Setup Better Auth dan akun demo | `lib/auth.js`, `components/form-*.js`, `prisma/seed-akun.mjs` |
+| [ISI] | Sholeh | [ISI] | Schema Prisma | `prisma/schema.prisma` |
+| [ISI] | Ega | [ISI] | Seed data | `prisma/seed.js` |
