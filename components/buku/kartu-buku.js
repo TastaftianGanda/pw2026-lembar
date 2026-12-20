@@ -2,11 +2,11 @@ import Link from "next/link";
 import SampulBuku from "@/components/buku/sampul-buku";
 import { namaPenulis } from "@/lib/buku";
 
-export default function kartuBuku({ buku }) {
-    const penulis = namaPenulis(buku.penulis);
-    const tersedia = buku.stok > 0;
+export default function KartuBuku({ buku }) {
+  const penulis = namaPenulis(buku.penulis);
+  const tersedia = buku.stok > 0;
 
-   return (
+  return (
     <Link
       href={`/katalog/${buku.slug}`}
       aria-label={`${buku.judul}, ${penulis}`}
