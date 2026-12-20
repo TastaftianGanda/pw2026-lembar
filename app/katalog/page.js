@@ -1,7 +1,13 @@
 import KartuBuku from "@/components/buku/kartu-buku";
 import { ambilDaftarBuku } from "@/lib/buku";
 
+export const metadata ={
+    title: "Katalog",
+    description: "Jelajahi koleksi buku perpustakaan kampus Lembar.",
+};
+
 export default async function KatalogPage() {
+    await new Promise((r) => setTimeout(r, 2000));
   const daftar = await ambilDaftarBuku();
 
   return (
