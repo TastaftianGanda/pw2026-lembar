@@ -17,8 +17,7 @@ import { Button } from "@/components/ui/button";
 // aksi  = Server Action hapus (menerima id)
 // jenis = "kategori", "penulis", dst. untuk teks dialog
 // dipakai = jumlah data lain yang memakai item ini (0 kalau boleh dihapus)
-export default function TombolHapus({ id, nama, jenis, aksi, dipakai = 0 }) {
-  const [buka, setBuka] = useState(false);
+export default function TombolHapus({ id, nama, jenis, aksi, dipakai = 0, pesanDipakai }) {  const [buka, setBuka] = useState(false);
   const [sedang, mulai] = useTransition();
 
   function hapus() {
@@ -47,8 +46,9 @@ export default function TombolHapus({ id, nama, jenis, aksi, dipakai = 0 }) {
               Hapus {jenis} <strong>{nama}</strong>?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {dipakai > 0
-                ? `${jenis} ini masih dipakai ${dipakai} buku, jadi tidak bisa dihapus. Pindahkan atau hapus bukunya dulu.`
+                {dipakai > 0
+                ? (pesanDipakai ??
+                  `${jenis} ini masih dipakai ${dipakai} buku, jadi tidak bisa dihapus. Pindahkan atau hapus bukunya dulu.`)
                 : "Tindakan ini tidak bisa dibatalkan."}
             </AlertDialogDescription>
           </AlertDialogHeader>
