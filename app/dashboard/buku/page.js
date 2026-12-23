@@ -69,27 +69,9 @@ export default async function BukuPage({ searchParams }) {
     include: {
       kategori: true,
       penulis: { orderBy: { nama: "asc" } },
+      _count: { select: { peminjaman: true, ulasan: true } },
     },
   });
-
-  // Jumlah peminjaman + ulasan, hanya untuk buku yang tampil di halaman ini
-  const idHalaman = daftar.map((b) => b.id);
-  const [pinjam, ulas] = await Promise.all([
-    prisma.peminjaman.groupBy({
-      by: ["bukuId"],
-      where: { bukuId: { in: idHalaman } },
-      _count: { _all: true },
-    }),
-    prisma.ulasan.groupBy({
-      by: ["bukuId"],
-      where: { bukuId: { in: idHalaman } },
-      _count: { _all: true },
-    }),
-  ]);
-  const dipakai = new Map();
-  for (const r of [...pinjam, ...ulas]) {
-    dipakai.set(r.bukuId, (dipakai.get(r.bukuId) ?? 0) + r._count._all);
-  }
 
   return (
     <div className="space-y-5">
@@ -167,7 +149,7 @@ export default async function BukuPage({ searchParams }) {
               </TableHeader>
               <TableBody>
                 {daftar.map((b) => {
-                  const jumlahPakai = dipakai.get(b.id) ?? 0;
+                  const jumlahPakai = b._count.peminjaman + b._count.ulasan;
                   return (
                     <TableRow key={b.id}>
                       <TableCell>
