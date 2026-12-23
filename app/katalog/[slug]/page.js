@@ -12,6 +12,22 @@ const formatRating = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 1,
 });
 
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const buku = await ambilBukuBySlug(slug);
+  if (!buku) return { title: "Buku tidak ditemukan" };
+
+  const ringkas =
+    buku.sinopsis.length > 155
+      ? `${buku.sinopsis.slice(0, 152)}...`
+      : buku.sinopsis;
+
+  return {
+    title: buku.judul,
+    description: ringkas,
+  };
+}
+
 export default async function DetailBukuPage({ params }) {
   const { slug } = await params;
 
