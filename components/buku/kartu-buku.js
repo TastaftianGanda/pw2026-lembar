@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SampulBuku from "@/components/buku/sampul-buku";
-import { namaPenulis } from "@/lib/buku";
+import { namaPenulis } from "@/lib/cari-buku";
 
 export default function KartuBuku({ buku }) {
   const penulis = namaPenulis(buku.penulis);
