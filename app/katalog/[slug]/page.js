@@ -4,7 +4,8 @@ import SampulBuku from "@/components/buku/sampul-buku";
 import Bintang from "@/components/buku/bintang";
 import DaftarUlasan from "@/components/buku/daftar-ulasan";
 import AksiPinjam from "@/components/buku/aksi-pinjam";
-import { ambilBukuBySlug, ambilUlasanBuku } from "@/lib/buku";
+import KartuBuku from "@/components/buku/kartu-buku";
+import { ambilBukuBySlug, ambilBukuSerupa, ambilUlasanBuku } from "@/lib/buku";
 import { namaPenulis } from "@/lib/cari-buku";
 
 const formatRating = new Intl.NumberFormat("id-ID", {
@@ -34,7 +35,10 @@ export default async function DetailBukuPage({ params }) {
   const buku = await ambilBukuBySlug(slug);
   if (!buku) notFound();
 
-  const ulasan = await ambilUlasanBuku(buku.id);
+   const [ulasan, serupa] = await Promise.all([
+    ambilUlasanBuku(buku.id),
+    ambilBukuSerupa(buku.kategori.id, buku.id),
+  ]);
   const penulis = namaPenulis(buku.penulis);
   const tersedia = buku.stok > 0;
 
@@ -112,6 +116,21 @@ export default async function DetailBukuPage({ params }) {
           <DaftarUlasan daftar={ulasan.daftar} />
         </div>
       </section>
+
+            {serupa.length > 0 && (
+        <section className="mt-12" aria-labelledby="judul-serupa">
+          <h2 id="judul-serupa" className="font-judul text-2xl font-bold">
+            Buku lain di kategori {buku.kategori.nama}
+          </h2>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {serupa.map((b) => (
+              <li key={b.id}>
+                <KartuBuku buku={b} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </article>
   );
 }
