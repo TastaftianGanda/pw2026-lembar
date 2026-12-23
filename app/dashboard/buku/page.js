@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { wajibAdmin } from "@/lib/otorisasi";
 import TombolHapus from "@/components/dashboard/tombol-hapus";
+import KotakCari from "@/components/dashboard/kotak-cari";
+import Paginasi from "@/components/dashboard/paginasi";
 import { hapusBuku } from "./actions";
 import {
   Table,
@@ -14,6 +16,8 @@ import {
 
 export const metadata = { title: "Buku" };
 
+const PER_HALAMAN = 10;
+
 const PESAN_OK = {
   dibuat: "Buku berhasil ditambahkan.",
   diubah: "Buku berhasil diubah.",
@@ -25,24 +29,63 @@ const PESAN_GALAT = {
   "tidak-ditemukan": "Buku tidak ditemukan.",
 };
 
+// Menyusun syarat pencarian: cocok di judul, nama penulis, nama kategori, atau ISBN
+function buatFilter(q) {
+  if (!q) return {};
+
+  const isbnCari = q.replace(/[\s-]/g, "");
+  return {
+    OR: [
+      { judul: { contains: q, mode: "insensitive" } },
+      { penulis: { some: { nama: { contains: q, mode: "insensitive" } } } },
+      { kategori: { nama: { contains: q, mode: "insensitive" } } },
+      // ISBN hanya dicari kalau cukup panjang, supaya "-" tidak cocok ke semua buku
+      ...(isbnCari.length >= 3 ? [{ isbn: { contains: isbnCari } }] : []),
+    ],
+  };
+}
+
 export default async function BukuPage({ searchParams }) {
   await wajibAdmin(); // [ATURAN 1]
 
-  const { ok, galat } = await searchParams;
+  const sp = await searchParams;
+  const { ok, galat } = sp;
+  const q = String(sp.q ?? "").trim().slice(0, 100);
+  const where = buatFilter(q);
 
-  const [daftar, pinjam, ulas] = await Promise.all([
-    prisma.buku.findMany({
-      orderBy: { judul: "asc" },
-      include: {
-        kategori: true,
-        penulis: { orderBy: { nama: "asc" } },
-      },
+  const total = await prisma.buku.count({ where });
+  const totalHalaman = Math.max(1, Math.ceil(total / PER_HALAMAN));
+  // Nomor halaman dipaksa masuk akal: tidak kurang dari 1, tidak lebih dari halaman terakhir
+  const halaman = Math.min(
+    Math.max(1, Number.parseInt(sp.halaman, 10) || 1),
+    totalHalaman
+  );
+
+  const daftar = await prisma.buku.findMany({
+    where,
+    orderBy: [{ judul: "asc" }, { id: "asc" }],
+    skip: (halaman - 1) * PER_HALAMAN,
+    take: PER_HALAMAN,
+    include: {
+      kategori: true,
+      penulis: { orderBy: { nama: "asc" } },
+    },
+  });
+
+  // Jumlah peminjaman + ulasan, hanya untuk buku yang tampil di halaman ini
+  const idHalaman = daftar.map((b) => b.id);
+  const [pinjam, ulas] = await Promise.all([
+    prisma.peminjaman.groupBy({
+      by: ["bukuId"],
+      where: { bukuId: { in: idHalaman } },
+      _count: { _all: true },
     }),
-    prisma.peminjaman.groupBy({ by: ["bukuId"], _count: { _all: true } }),
-    prisma.ulasan.groupBy({ by: ["bukuId"], _count: { _all: true } }),
+    prisma.ulasan.groupBy({
+      by: ["bukuId"],
+      where: { bukuId: { in: idHalaman } },
+      _count: { _all: true },
+    }),
   ]);
-
-  // Jumlah peminjaman + ulasan per buku, untuk menentukan boleh dihapus atau tidak
   const dipakai = new Map();
   for (const r of [...pinjam, ...ulas]) {
     dipakai.set(r.bukuId, (dipakai.get(r.bukuId) ?? 0) + r._count._all);
@@ -56,7 +99,9 @@ export default async function BukuPage({ searchParams }) {
             Dashboard
           </p>
           <h1 className="font-judul text-3xl font-bold lg:text-4xl">Buku</h1>
-          <p className="mt-1 text-sm text-redup">{daftar.length} buku</p>
+          <p className="mt-1 text-sm text-redup">
+            {total} buku{q ? ` untuk “${q}”` : ""}
+          </p>
         </div>
         <Link
           href="/dashboard/buku/baru"
@@ -65,6 +110,12 @@ export default async function BukuPage({ searchParams }) {
           + Tambah buku
         </Link>
       </div>
+
+      <KotakCari
+        aksi="/dashboard/buku"
+        q={q}
+        placeholder="Cari judul, penulis, kategori, atau ISBN"
+      />
 
       {ok && PESAN_OK[ok] && (
         <p role="status" className="rounded-xl bg-lime/50 px-4 py-3 text-sm text-ungu-tua">
@@ -77,71 +128,100 @@ export default async function BukuPage({ searchParams }) {
         </p>
       )}
 
-      {daftar.length === 0 ? (
+      {total === 0 ? (
         <div className="rounded-2xl border border-garis bg-kertas p-8 text-center">
-          <p className="font-judul text-xl font-semibold">Belum ada buku</p>
-          <p className="mt-1 text-sm text-redup">
-            Tambahkan buku pertama untuk mengisi katalog.
-          </p>
+          {q ? (
+            <>
+              <p className="font-judul text-xl font-semibold">
+                Tidak ada buku yang cocok
+              </p>
+              <p className="mt-1 text-sm text-redup">
+                Coba kata lain, atau{" "}
+                <Link href="/dashboard/buku" className="font-medium text-ungu underline">
+                  tampilkan semua buku
+                </Link>
+                .
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="font-judul text-xl font-semibold">Belum ada buku</p>
+              <p className="mt-1 text-sm text-redup">
+                Tambahkan buku pertama untuk mengisi katalog.
+              </p>
+            </>
+          )}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-garis bg-kertas">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Judul</TableHead>
-                <TableHead className="hidden md:table-cell">Penulis</TableHead>
-                <TableHead className="hidden sm:table-cell">Kategori</TableHead>
-                <TableHead>Stok</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {daftar.map((b) => {
-                const jumlahPakai = dipakai.get(b.id) ?? 0;
-                return (
-                  <TableRow key={b.id}>
-                    <TableCell>
-                      <p className="font-medium">{b.judul}</p>
-                      <p className="font-label text-xs text-redup">{b.slug}</p>
-                    </TableCell>
-                    <TableCell className="hidden text-sm md:table-cell">
-                      {b.penulis.map((p) => p.nama).join(", ")}
-                    </TableCell>
-                    <TableCell className="hidden text-sm sm:table-cell">
-                      {b.kategori.nama}
-                    </TableCell>
-                    <TableCell>
-                      {b.stok === 0 ? (
-                        <span className="text-sm font-medium text-red-700">Habis</span>
-                      ) : (
-                        b.stok
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Link
-                          href={`/dashboard/buku/${b.id}/ubah`}
-                          className="rounded-md px-2.5 py-1.5 text-sm font-medium text-ungu hover:bg-lavender"
-                        >
-                          Ubah
-                        </Link>
-                        <TombolHapus
-                          id={b.id}
-                          nama={b.judul}
-                          jenis="buku"
-                          aksi={hapusBuku}
-                          dipakai={jumlahPakai}
-                          pesanDipakai={`Buku ini punya ${jumlahPakai} riwayat peminjaman atau ulasan, jadi tidak bisa dihapus.`}
-                        />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
+        <>
+          <div className="overflow-x-auto rounded-2xl border border-garis bg-kertas">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Judul</TableHead>
+                  <TableHead className="hidden md:table-cell">Penulis</TableHead>
+                  <TableHead className="hidden sm:table-cell">Kategori</TableHead>
+                  <TableHead>Stok</TableHead>
+                  <TableHead className="text-right">Aksi</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {daftar.map((b) => {
+                  const jumlahPakai = dipakai.get(b.id) ?? 0;
+                  return (
+                    <TableRow key={b.id}>
+                      <TableCell>
+                        <p className="font-medium">{b.judul}</p>
+                        <p className="font-label text-xs text-redup">{b.slug}</p>
+                      </TableCell>
+                      <TableCell className="hidden text-sm md:table-cell">
+                        {b.penulis.map((p) => p.nama).join(", ")}
+                      </TableCell>
+                      <TableCell className="hidden text-sm sm:table-cell">
+                        {b.kategori.nama}
+                      </TableCell>
+                      <TableCell>
+                        {b.stok === 0 ? (
+                          <span className="text-sm font-medium text-red-700">Habis</span>
+                        ) : (
+                          b.stok
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Link
+                            href={`/dashboard/buku/${b.id}/ubah`}
+                            className="rounded-md px-2.5 py-1.5 text-sm font-medium text-ungu hover:bg-lavender"
+                          >
+                            Ubah
+                          </Link>
+                          <TombolHapus
+                            id={b.id}
+                            nama={b.judul}
+                            jenis="buku"
+                            aksi={hapusBuku}
+                            dipakai={jumlahPakai}
+                            pesanDipakai={`Buku ini punya ${jumlahPakai} riwayat peminjaman atau ulasan, jadi tidak bisa dihapus.`}
+                          />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+
+          <Paginasi
+            halaman={halaman}
+            totalHalaman={totalHalaman}
+            total={total}
+            perHalaman={PER_HALAMAN}
+            basePath="/dashboard/buku"
+            params={{ q }}
+            satuan="buku"
+          />
+        </>
       )}
     </div>
   );
