@@ -1,6 +1,9 @@
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { balas, galatApi } from "@/lib/api";
+import { cekAdminApi } from "@/lib/otorisasi";
+import { balas, galatApi, bacaJson } from "@/lib/api";
 import { PILIH_BUKU_API } from "@/lib/api-buku";
+import { periksaBuku, cekDatabaseBuku } from "@/lib/validasi-buku";
 
 const PER_HALAMAN_MAKS = 50;
 
@@ -63,5 +66,62 @@ export async function GET(request) {
       total,
       totalHalaman: Math.max(1, Math.ceil(total / perHalaman)),
     },
+  });
+}
+
+// POST /api/buku  (khusus admin)
+// Isi: { judul, slug?, isbn?, sinopsis, stok, kategoriId, penulisId: [1, 2] }
+export async function POST(request) {
+  const { galat } = await cekAdminApi(); // [ATURAN 3] 401 atau 403
+  if (galat) return galat;
+
+  const { isi, galat: galatJson } = await bacaJson(request);
+  if (galatJson) return galatJson;
+
+  const hasil = periksaBuku(isi);
+  if (Object.keys(hasil.galat).length > 0) {
+    return galatApi("Data tidak valid.", 400, hasil.galat);
+  }
+
+  const kembar = await cekDatabaseBuku(hasil);
+  if (Object.keys(kembar).length > 0) {
+    // Hanya slug yang kembar = bentrok (409). Kategori atau penulis tidak ada = 400.
+    const bentrok = !kembar.kategoriId && !kembar.penulisId;
+    return galatApi(
+      bentrok ? "Slug sudah dipakai buku lain." : "Data tidak valid.",
+      bentrok ? 409 : 400,
+      kembar
+    );
+  }
+
+  let buku;
+  try {
+    buku = await prisma.buku.create({
+      data: {
+        judul: hasil.judul,
+        slug: hasil.slug,
+        isbn: hasil.isbn || null,
+        sinopsis: hasil.sinopsis,
+        stok: hasil.stok,
+        kategoriId: hasil.kategoriId,
+        penulis: { connect: hasil.penulisIds.map((id) => ({ id })) },
+      },
+      select: PILIH_BUKU_API,
+    });
+  } catch (e) {
+    if (e.code === "P2002") {
+      return galatApi("Slug sudah dipakai buku lain.", 409, {
+        slug: "Slug sudah dipakai buku lain.",
+      });
+    }
+    throw e;
+  }
+
+  revalidatePath("/katalog");
+  revalidatePath("/dashboard/buku");
+  revalidatePath("/dashboard");
+
+  return balas({ pesan: "Buku berhasil ditambahkan.", data: buku }, 201, {
+    Location: `/api/buku/${buku.id}`,
   });
 }
