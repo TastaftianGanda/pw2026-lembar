@@ -87,3 +87,44 @@ export async function PUT(request, { params }) {
   segarkan();
   return balas({ pesan: "Buku berhasil diubah.", data: buku });
 }
+
+// DELETE /api/buku/7  (khusus admin)
+export async function DELETE(_request, { params }) {
+  const { galat } = await cekAdminApi(); // [ATURAN 3] 401 atau 403
+  if (galat) return galat;
+
+  const { id } = await params;
+  const nomor = bacaId(id);
+  if (!nomor) return galatApi("ID harus bilangan bulat positif.", 400);
+
+  const ada = await prisma.buku.findUnique({
+    where: { id: nomor },
+    select: { id: true },
+  });
+  if (!ada) return galatApi("Buku tidak ditemukan.", 404);
+
+  // Buku yang punya riwayat peminjaman atau ulasan tidak boleh dihapus
+  const [peminjaman, ulasan] = await Promise.all([
+    prisma.peminjaman.count({ where: { bukuId: nomor } }),
+    prisma.ulasan.count({ where: { bukuId: nomor } }),
+  ]);
+  if (peminjaman + ulasan > 0) {
+    return galatApi(
+      "Buku tidak bisa dihapus karena punya riwayat peminjaman atau ulasan.",
+      409
+    );
+  }
+
+  try {
+    await prisma.buku.delete({ where: { id: nomor } });
+  } catch (e) {
+    if (e.code === "P2025") return galatApi("Buku tidak ditemukan.", 404);
+    if (e.code === "P2003") {
+      return galatApi("Buku masih terhubung dengan data lain.", 409);
+    }
+    throw e;
+  }
+
+  segarkan();
+  return balas({ pesan: "Buku berhasil dihapus." });
+}
