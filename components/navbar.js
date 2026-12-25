@@ -17,6 +17,7 @@ export default async function Navbar() {
                     <TautanNav
                         sudahMasuk={Boolean(sesi)}
                         admin={sesi?.user.role === "admin"}
+                        anggota={Boolean(sesi) && sesi.user.role !== "admin"}
                     />
                     {sesi && <TombolKeluar />}
                 </div>

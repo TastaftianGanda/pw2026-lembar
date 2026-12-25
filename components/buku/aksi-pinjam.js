@@ -55,6 +55,12 @@ export default async function AksiPinjam({ buku }) {
           Menunggu persetujuan petugas. Rencana kembali{" "}
           {formatTanggal(aktif.tanggalKembali)}.
         </p>
+        <Link
+          href="/pinjaman-saya"
+          className="mt-2 inline-flex text-xs font-medium text-ungu hover:underline"
+        >
+          Lihat pinjaman saya →
+        </Link>
       </div>
     );
   }
@@ -66,6 +72,12 @@ export default async function AksiPinjam({ buku }) {
         <p className="mt-1 text-xs text-redup">
           Kembalikan paling lambat {formatTanggal(aktif.tanggalKembali)}.
         </p>
+        <Link
+          href="/pinjaman-saya"
+          className="mt-2 inline-flex text-xs font-medium text-ungu hover:underline"
+        >
+          Lihat pinjaman saya →
+        </Link>
       </div>
     );
   }
