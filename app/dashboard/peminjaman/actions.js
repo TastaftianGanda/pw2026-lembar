@@ -67,3 +67,58 @@ export async function setujuiPeminjaman(id) {
   segarkan();
   redirect(`${ANTRIAN}&ok=disetujui`);
 }
+export async function tolakPeminjaman(id) {
+  await wajibAdmin(); // [ATURAN 2]
+
+  const nomor = angkaId(id);
+  if (!nomor) redirect(`${ANTRIAN}&galat=tidak-ditemukan`);
+
+  // Hanya permintaan yang masih MENUNGGU yang bisa ditolak. Stok tidak berubah.
+  const hasil = await prisma.peminjaman.updateMany({
+    where: { id: nomor, status: "MENUNGGU" },
+    data: { status: "DITOLAK" },
+  });
+  if (hasil.count === 0) redirect(`${ANTRIAN}&galat=sudah-diproses`);
+
+  segarkan();
+  redirect(`${ANTRIAN}&ok=ditolak`);
+}
+
+export async function kembalikanPeminjaman(id) {
+  await wajibAdmin(); // [ATURAN 2]
+
+  const nomor = angkaId(id);
+  if (!nomor) redirect(`${DIPINJAM}&galat=tidak-ditemukan`);
+
+  let kode = "ok";
+  try {
+    await prisma.$transaction(async (tx) => {
+      const p = await tx.peminjaman.findUnique({
+        where: { id: nomor },
+        select: { bukuId: true },
+      });
+      if (!p) throw new Error("tidak-ditemukan");
+
+      // Hanya yang sedang dipinjam (DISETUJUI) yang bisa dikembalikan
+      const status = await tx.peminjaman.updateMany({
+        where: { id: nomor, status: "DISETUJUI" },
+        data: { status: "DIKEMBALIKAN" },
+      });
+      if (status.count === 0) throw new Error("sudah-diproses");
+
+      // Stok bertambah 1 pada transaksi yang sama
+      await tx.buku.update({
+        where: { id: p.bukuId },
+        data: { stok: { increment: 1 } },
+      });
+    });
+  } catch (e) {
+    if (GALAT_BISNIS.includes(e.message)) kode = e.message;
+    else throw e;
+  }
+
+  if (kode !== "ok") redirect(`${DIPINJAM}&galat=${kode}`);
+
+  segarkan();
+  redirect(`${DIPINJAM}&ok=dikembalikan`);
+}
