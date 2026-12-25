@@ -84,6 +84,7 @@ export default async function DashboardPage() {
         <Kartu
           label="Menunggu"
           nilai={menunggu}
+          href="/dashboard/peminjaman?status=menunggu"
           catatan="Permintaan pinjam belum diproses"
         />
       </div>
