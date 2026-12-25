@@ -15,8 +15,7 @@ function kelas(aktif, tambahan = "") {
   }`;
 }
 
-export default function TautanNav({ sudahMasuk, admin = false }) {
-  const pathname = usePathname();
+  export default function TautanNav({ sudahMasuk, admin = false, anggota = false }) {  const pathname = usePathname();
   const sembunyikanMasuk = pathname === "/masuk" || pathname === "/daftar";
 
   return (
@@ -26,7 +25,7 @@ export default function TautanNav({ sudahMasuk, admin = false }) {
           t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
         const tambahan = t.hanyaDesktop
           ? "hidden sm:inline-flex"
-          : t.sembunyiDiHpBilaAdmin && admin
+          : t.sembunyiDiHpBilaAdmin && (admin || anggota)
           ? "max-sm:hidden"
           : "";
         return (
@@ -51,6 +50,17 @@ export default function TautanNav({ sudahMasuk, admin = false }) {
         </Link>
       )}
 
+            {anggota && (
+        <Link
+          href="/pinjaman-saya"
+          aria-current={pathname.startsWith("/pinjaman-saya") ? "page" : undefined}
+          className={kelas(pathname.startsWith("/pinjaman-saya"))}
+        >
+          <span className="sm:hidden">Pinjaman</span>
+          <span className="max-sm:hidden">Pinjaman saya</span>
+        </Link>
+      )}
+      
       {!sudahMasuk && !sembunyikanMasuk && (
         <Link
           href="/masuk"
