@@ -58,3 +58,30 @@ export async function PUT(request, { params }) {
 
   return NextResponse.json({ data: diperbarui });
 }
+
+// DELETE /api/ulasan/5
+// Pemilik boleh menghapus ulasannya, petugas boleh menghapus ulasan siapa pun (moderasi).
+export async function DELETE(request, { params }) {
+  const { galat: tolak, sesi } = await cekLoginApi();
+  if (tolak) return tolak; // 401
+
+  const { id } = await params;
+  const nomor = angkaPositif(id);
+  if (!nomor) return jawabGalat("Id ulasan harus bilangan bulat positif.", 400);
+
+  const ada = await prisma.ulasan.findUnique({
+    where: { id: nomor },
+    select: { userId: true },
+  });
+  if (!ada) return jawabGalat("Ulasan tidak ditemukan.", 404);
+
+  const pemilik = ada.userId === sesi.user.id;
+  const petugas = sesi.user.role === "admin";
+  if (!pemilik && !petugas) {
+    return jawabGalat("Kamu hanya bisa menghapus ulasanmu sendiri.", 403);
+  }
+
+  await prisma.ulasan.delete({ where: { id: nomor } });
+
+  return NextResponse.json({ pesan: "Ulasan dihapus." });
+}
