@@ -7,6 +7,7 @@ import AksiPinjam from "@/components/buku/aksi-pinjam";
 import KartuBuku from "@/components/buku/kartu-buku";
 import { ambilBukuBySlug, ambilBukuSerupa, ambilUlasanBuku } from "@/lib/buku";
 import { namaPenulis } from "@/lib/cari-buku";
+import BagianUlasan from "@/components/buku/bagian-ulasan";
 
 const formatRating = new Intl.NumberFormat("id-ID", {
   minimumFractionDigits: 1,
@@ -113,6 +114,7 @@ export default async function DetailBukuPage({ params }) {
           Ulasan pembaca
         </h2>
         <div className="mt-4">
+          <BagianUlasan buku={buku} />
           <DaftarUlasan daftar={ulasan.daftar} />
         </div>
       </section>
