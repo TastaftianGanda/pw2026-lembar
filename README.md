@@ -13,7 +13,7 @@ Tugas Besar Praktikum Web 2026/2027.
 | Nama | NPM | Peran | Fitur yang dipegang |
 | --- | --- | --- | --- |
 | Tastaftian Ganda Permana (Gandul) | 243040053 | Ketua | Autentikasi dan role, layout utama (navbar, footer, 404), deploy Vercel, proteksi dashboard, audit keamanan, README |
-| Raja | [ISI NPM] | Pemilik fitur | Katalog publik (daftar buku, live search, filter kategori, detail buku `[slug]`), beranda, halaman Tentang, integrasi API publik Open Library |
+| Raja | [243040039] | Pemilik fitur | Katalog publik (daftar buku, live search, filter kategori, detail buku `[slug]`), beranda, halaman Tentang, integrasi API publik Open Library |
 | Sholeh | [ISI NPM] | Pemilik fitur | Dashboard: ringkasan, CRUD kategori dan buku (relasi kategori dan penulis), pencarian dan pagination tabel, REST API buku, schema Prisma dan migration |
 | Ega | [ISI NPM] | Pemilik fitur | Peminjaman (user mengajukan, admin menyetujui), ulasan buku beserta REST API `/api/ulasan`, CRUD penulis, ERD dan seed data |
 
@@ -91,3 +91,14 @@ Pemakaian AI sesuai aturan tugas (zona kuning: kode dibaca, dites, dan dipahami 
 | [ISI] | Gandul | Claude | Setup Better Auth dan akun demo | `lib/auth.js`, `components/form-*.js`, `prisma/seed-akun.mjs` |
 | [ISI] | Sholeh | [ISI] | Schema Prisma | `prisma/schema.prisma` |
 | [ISI] | Ega | [ISI] | Seed data | `prisma/seed.js` |
+
+## API publik: Open Library
+
+Halaman `/jelajah` mengambil data dari Open Library
+(`https://openlibrary.org/subjects/{topik}.json`) di **Server Component**.
+- Pemanggilan ada di `lib/open-library.js` dan hanya berjalan di server
+- Topik dibatasi daftar tetap, input URL tidak diteruskan mentah
+- `app/jelajah/loading.js`: state memuat
+- `app/jelajah/error.js`: state galat dengan tombol "Coba lagi"
+- Hasil di-cache 1 jam dan permintaan dibatalkan setelah 8 detik
+- Tidak memakai kunci API
