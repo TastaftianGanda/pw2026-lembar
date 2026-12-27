@@ -18,8 +18,9 @@ const dmMono = DM_Mono({
 const lora = Lora({ subsets: ["latin"], variable: "--font-lora" });
 
 export const metadata = {
-  title: { default: "Lembar, Perpustakaan Kampus", template: "%s | Lembar" },
-  description: "Katalog dan peminjaman buku perpustakaan kampus.",
+  title: { default: "Lembar", template: "%s | Lembar" },
+  description:
+    "Lembar adalah perpustakaan digital: cari buku, pinjam, dan baca ulasan.",
 };
 
 export default function RootLayout({ children }) {
