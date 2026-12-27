@@ -37,7 +37,7 @@ export default function FormPinjam({ aksi, min, maks, bawaan }) {
           Lama pinjam maksimal 14 hari. Petugas akan memeriksa permintaanmu lebih dulu.
         </p>
         {state.galat.tanggalKembali && (
-          <p className="text-sm text-red-700">{state.galat.tanggalKembali}</p>
+          <p role="alert" className="text-sm text-red-700">{state.galat.tanggalKembali}</p>
         )}
       </div>
 
