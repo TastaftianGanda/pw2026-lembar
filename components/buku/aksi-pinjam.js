@@ -50,7 +50,7 @@ export default async function AksiPinjam({ buku }) {
   if (aktif?.status === "MENUNGGU") {
     return (
       <div className={kotak}>
-        <p className="text-sm font-medium">Permintaan pinjammu sudah terkirim.</p>
+        <p role="status" className="text-sm font-medium">Permintaan pinjammu sudah terkirim.</p>        
         <p className="mt-1 text-xs text-redup">
           Menunggu persetujuan petugas. Rencana kembali{" "}
           {formatTanggal(aktif.tanggalKembali)}.
