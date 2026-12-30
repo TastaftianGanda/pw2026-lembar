@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buku"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "judul": "Buku Uji Postman",
+      "slug": "buku-uji-postman",
+      "sinopsis": "Buku contoh yang dibuat untuk pengujian API lewat Postman.",
+      "stok": 1,
+      "kategoriId": {{kategoriIdContoh}},
+      "penulisId": [{{penulisIdContoh}}]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Buku dibuat (201)", () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      pm.environment.set("bukuIdUji", json.data?.id ?? json.id);
+      pm.test("Ada header Location", () =>
+        pm.expect(pm.response.headers.get("Location")).to.include("/api/buku/")
+      );
+    language: text/javascript
+order: 3000
