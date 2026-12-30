@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buku/{{bukuIdUji}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "judul": "Buku Uji Postman",
+      "slug": "buku-uji-postman",
+      "stok": -5,
+      "kategoriId": {{kategoriIdContoh}},
+      "penulisId": {{penulisIdContoh}}
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 7000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/buku?perHalaman=500"
+method: GET
+queryParams:
+  perHalaman: "500"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 5000
