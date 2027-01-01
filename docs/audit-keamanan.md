@@ -1,44 +1,48 @@
 # Audit Keamanan Lembar
 
-Tanggal: 2027-01-01 · Auditor: Gandul · Reviewer: Sholeh
+Tanggal: 2027-01-02 · Auditor: Gandul · Reviewer: Sholeh
 
 ## 1. Secret
 | Pemeriksaan | Hasil |
 |---|---|
-| .env ter-commit atau ada di riwayat git | <Tidak / Ya, sudah diganti> |
-| String rahasia di kode | <Tidak ditemukan> |
+| .env ter-commit atau ada di riwayat git | <Tidak> |
+| String rahasia di kode | <Hanya contoh palsu di README dan .env.example> |
 | Variabel NEXT_PUBLIC_ berisi secret | <Tidak> |
-| .env.example ada dan tanpa nilai asli | <Ya> |
-| Variabel di Vercel lengkap | <Ya> |
 
 ## 2. Dependensi
 | Paket | Sebelum | Sesudah |
 |---|---|---|
-| next | <isi> | <isi> |
-| eslint-config-next | <isi> | <isi> |
+| next | 16.5.3 | 16.5.3 (sudah terbaru) |
+| eslint-config-next | 16.5.3 | 16.5.3 (sudah terbaru) |
 
-Advisory yang diperiksa: <nama advisory dan apakah terdampak>
-Hasil `npm audit --omit=dev`: <isi, contoh: 0 vulnerabilities>
+`npm audit --omit=dev`: 6 temuan (2 moderate, 4 high).
+| Paket | Tingkat | Keputusan |
+|---|---|---|
+| minimatch, @isaacs/nonrecursive-glob-match | moderate | <diperbaiki dengan npm audit fix / dicatat> |
+| deepmerge-ts, effect (lewat @prisma/config) | high | Perbaikan hanya lewat Prisma 8 (perubahan besar), tidak diambil menjelang pengumpulan |
 
-## 3. Matriks proteksi
-| Area | Tamu | Anggota | Admin | Dicek dengan |
-|---|---|---|---|---|
-| /dashboard/** | redirect ke /masuk | ditolak | boleh | browser |
-| /pinjaman-saya | redirect ke /masuk | boleh | boleh | browser |
-| GET /api/buku | 200 | 200 | 200 | curl |
-| POST /api/buku | 401 | 403 | boleh | curl dan Postman |
-| POST /api/ulasan | 401 | boleh (syarat pernah pinjam) | 403 | curl dan Postman |
-| PUT /api/ulasan/[id] | 401 | hanya pemilik | 403 | Postman |
-| DELETE /api/ulasan/[id] | 401 | hanya pemilik | boleh | Postman |
-| Server Action dashboard | - | ditolak | boleh | tinjau kode |
-| Server Action ulasan dan batal pinjam | - | hanya miliknya | - | tinjau kode |
+## 3. Proteksi
+- Semua file actions.js (dashboard buku, kategori, penulis, peminjaman, dan pinjaman-saya) memuat pemanggilan penjaga sesi
+- Keempat route API yang mengubah data memanggil cekLoginApi atau cekAdminApi
+- Tidak ditemukan dangerouslySetInnerHTML, userId dari form atau query, atau include user: true
+- Tidak ada kata "email" di app/katalog, components/buku, dan app/api
+- Tidak ada middleware atau proxy
+
+| Tes di URL live | Harapan | Hasil |
+|---|---|---|
+| GET /api/buku | 200 | 200 |
+| POST /api/buku tanpa login | 401 | 401 |
+| POST /api/ulasan tanpa login | 401 | 401 |
+| DELETE /api/ulasan/999999 tanpa login | 401 | <isi> |
+| Tamu buka /dashboard | redirect ke /masuk | <isi> |
+| Anggota buka /dashboard | akses ditolak | <isi> |
 
 ## 4. Temuan dan perbaikan
-| No | Temuan | Perbaikan | Commit |
-|---|---|---|---|
-| 1 | <isi, atau tulis "Tidak ada temuan"> | <isi> | <hash> |
+| No | Temuan | Perbaikan |
+|---|---|---|
+| 1 | <Tidak ada temuan, atau isi> | <isi> |
 
-## 5. Belum dikerjakan (rencana lanjutan)
+## 5. Belum dikerjakan
+- Pembaruan Prisma ke versi 8 untuk menutup temuan npm audit
 - Pembatasan percobaan login (rate limiting)
-- Constraint unik [userId, bukuId] pada Ulasan (perlu perubahan skema lewat Sholeh)
-- Header keamanan tambahan (CSP dan sejenisnya)
+- Constraint unik [userId, bukuId] pada Ulasan
