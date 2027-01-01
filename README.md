@@ -14,8 +14,8 @@ Tugas Besar Praktikum Web 2026/2027.
 | --- | --- | --- | --- |
 | Tastaftian Ganda Permana (Gandul) | 243040053 | Ketua | Autentikasi dan role, layout utama (navbar, footer, 404), deploy Vercel, proteksi dashboard, audit keamanan, README |
 | Raja | [243040039] | Pemilik fitur | Katalog publik (daftar buku, live search, filter kategori, detail buku `[slug]`), beranda, halaman Tentang, integrasi API publik Open Library |
-| Sholeh | [ISI NPM] | Pemilik fitur | Dashboard: ringkasan, CRUD kategori dan buku (relasi kategori dan penulis), pencarian dan pagination tabel, REST API buku, schema Prisma dan migration |
-| Ega | [ISI NPM] | Pemilik fitur | Peminjaman (user mengajukan, admin menyetujui), ulasan buku beserta REST API `/api/ulasan`, CRUD penulis, ERD dan seed data |
+| Sholeh | [243040035] | Pemilik fitur | Dashboard: ringkasan, CRUD kategori dan buku (relasi kategori dan penulis), pencarian dan pagination tabel, REST API buku, schema Prisma dan migration |
+| Ega | [243040057] | Pemilik fitur | Peminjaman (user mengajukan, admin menyetujui), ulasan buku beserta REST API `/api/ulasan`, CRUD penulis, ERD dan seed data |
 
 Bersama: desain Figma, metadata dan state loading/error/kosong, koleksi Postman, pengecekan responsif dan build, latihan presentasi.
 
@@ -91,6 +91,7 @@ Pemakaian AI sesuai aturan tugas (zona kuning: kode dibaca, dites, dan dipahami 
 | [ISI] | Gandul | Claude | Setup Better Auth dan akun demo | `lib/auth.js`, `components/form-*.js`, `prisma/seed-akun.mjs` |
 | [ISI] | Sholeh | [ISI] | Schema Prisma | `prisma/schema.prisma` |
 | [ISI] | Ega | [ISI] | Seed data | `prisma/seed.js` |
+| 2026-12-26 | Raja | [Cloude] | Membantu membuat halaman Jelajah (Open Library) | `app/jelajah/`, `lib/open-library.js`, `components/jelajah/` |
 
 ## API publik: Open Library
 
